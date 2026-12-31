@@ -24,20 +24,19 @@ If you have [ModConfig](https://www.nexusmods.com/slaythespire2/mods/27) install
 
 ## Installation
 
-Put these four files in your `mods/RelicShare/` folder (inside your Slay the Spire 2 install directory, next to `data_sts2_windows_x86_64/`):
+Put these two files in your `mods/RelicShare/` folder (inside your Slay the Spire 2 install directory, next to `data_sts2_windows_x86_64/`):
 
 - `RelicShare.dll`
-- `RelicShare.V111.dll`
-- `RelicShare.V113.dll`
 - `RelicShare.json`
 
-All four are required. The `.json` is what lets the game find the mod at all.
+Both are required. The `.json` is what lets the game find the mod at all. If you're updating from 0.3.x, the old `RelicShare.V111.dll`, `RelicShare.V113.dll` and `RelicShare.V114.dll` are no longer used and can be deleted.
 
 ## Game versions
 
-Works on both game v0.111 and v0.113+ (the live and beta branches as of November 2026). `RelicShare.dll` is a small loader: at startup it checks which version of the game's chest code is running and loads `RelicShare.V111.dll` or `RelicShare.V113.dll`.
+Works on game v0.111 (live) and the v0.113, v0.114 and v0.115 betas. Every version-specific build is compiled into the one `RelicShare.dll`, each in its own namespace (`RelicShare.V111`, `V113`, `V114`). At startup the loader checks the game's chest code by reflection and starts the matching build; nothing is loaded from disk at runtime (the game's v0.115 mod rules forbid that).
 
-- **v0.113+** chests natively support several picking rounds (added for Blitz mode). Relic Share builds its tie re-pick on that: the fight plays at the tie, then only the loser picks again.
+- **v0.114+** chests number their picking rounds; the tie re-pick adds a round.
+- **v0.113** chests have several picking rounds (added for Blitz); the re-pick builds on those.
 - **v0.111** uses the older approach, which manages the re-pick itself.
 
 If a game update changes the chest code in a way the mod doesn't recognise, it logs an error and leaves the game's own behavior alone.
@@ -45,7 +44,7 @@ If a game update changes the chest code in a way the mod doesn't recognise, it l
 ## Building from source
 
 1. Install the .NET 9 SDK.
-2. Copy `sts2.dll`, `0Harmony.dll` and `GodotSharp.dll` from each game version's `data_sts2_windows_x86_64/` into `lib/v111/` and `lib/v113/`. They aren't in this repo because they belong to the game.
-3. Run `./build.sh`. The three DLLs land in `out/`.
+2. Copy `sts2.dll`, `0Harmony.dll` and `GodotSharp.dll` from the newest game version's `data_sts2_windows_x86_64/` into `lib/`. They aren't in this repo because they belong to the game. Code for older game versions reaches the few members that changed by reflection.
+3. Run `./build.sh`. `RelicShare.dll` lands in `out/`.
 
-Source layout: `Loader.cs` (the loader), `v111/` and `v113/` (one build per game version), `shared/` (ModConfig toggle, used by both).
+Source layout: `src/Loader.cs` (picks the build), `src/V111/`, `src/V113/`, `src/V114/` (one build per game version). The 0.3.x source was recovered from the shipped DLLs with a decompiler, so it has no comments; the earlier history keeps the commented originals.
